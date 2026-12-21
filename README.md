@@ -63,11 +63,17 @@ The CYD uses the **CH340** USB-to-UART chip. If your PC doesn't show a COM port 
 | Option | Use When… |
 |---|---|
 | **Pre-built Binary (`build/*.bin`)** | You want the **fastest flash** with zero Arduino setup — no libraries, no `User_Setup.h` editing, no waiting for ESP32 core compilation. Ideal if you have the same `ESP32-2432S028R` (ILI9341, inverted colors ON, resistive touch). |
-| **Source Code (`CYD_ArcadeOS.ino`)** | You want to **customize** games/colors/controls, add features, **or** your dual-USB CYD has a different display controller (e.g., **ST7789** instead of **ILI9341**) or doesn't need `TFT_INVERSION_ON`. |
+| **Source Code (`CYD_ArcadeOS/CYD_ArcadeOS.ino`)** | You want to **customize** games/colors/controls, add features, **or** your dual-USB CYD has a different display controller (e.g., **ST7789** instead of **ILI9341**) or doesn't need `TFT_INVERSION_ON`. |
 
 ---
 
 ## Option 1: Upload the Exported Binary (Fastest)
+
+Clone or download this repository first:
+```powershell
+git clone https://github.com/supremeyuvraj4/Cheap-Yellow-Display-Arcade.git
+cd Cheap-Yellow-Display-Arcade
+```
 
 The `build/` folder contains the pre-compiled ESP32 binaries exported with `arduino-cli` (`esp32:esp32` `3.3.12`):
 
@@ -144,14 +150,16 @@ Copy `DisplayConfig/User_Setup.h` from [witnessmenow/ESP32-Cheap-Yellow-Display]
 > **Note for ST7789 dual-USB boards:** If the screen stays blank or shows garbage, use `DisplayConfig/CYD2USB/User_Setup.h` (`ST7789_DRIVER`, `TFT_RGB_ORDER TFT_BGR`, `TFT_INVERSION_OFF`) from the `witnessmenow` repo instead and recompile from source.
 
 ### 3. Compile & Upload
+Run from the repository root folder (`Cheap-Yellow-Display-Arcade`):
+
 ```powershell
-arduino-cli compile --fqbn esp32:esp32:esp32 .
-arduino-cli upload -p COM3 --fqbn esp32:esp32:esp32 .
+arduino-cli compile --fqbn esp32:esp32:esp32 CYD_ArcadeOS
+arduino-cli upload -p COM3 --fqbn esp32:esp32:esp32 CYD_ArcadeOS
 ```
 
 To re-export binaries into `build/`:
 ```powershell
-arduino-cli compile --fqbn esp32:esp32:esp32 --output-dir build .
+arduino-cli compile --fqbn esp32:esp32:esp32 --output-dir build CYD_ArcadeOS
 ```
 
 ---
@@ -179,6 +187,21 @@ arduino-cli compile --fqbn esp32:esp32:esp32 --output-dir build .
   ```
 
 ---
+
+## Repository Structure
+
+```text
+Cheap-Yellow-Display-Arcade/
+├── CYD_ArcadeOS/
+│   └── CYD_ArcadeOS.ino          # Main Arduino sketch
+├── build/
+│   ├── CYD_ArcadeOS.ino.merged.bin      # All-in-one binary (flash at 0x0)
+│   ├── CYD_ArcadeOS.ino.bootloader.bin  # Bootloader (0x1000)
+│   ├── CYD_ArcadeOS.ino.partitions.bin  # Partitions (0x8000)
+│   └── CYD_ArcadeOS.ino.bin             # App firmware (0x10000)
+├── LICENSE                       # GPL-3.0
+└── README.md
+```
 
 ## Credits
 - Display config & CYD pinout: [witnessmenow/ESP32-Cheap-Yellow-Display](https://github.com/witnessmenow/ESP32-Cheap-Yellow-Display)
